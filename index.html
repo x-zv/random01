@@ -1,0 +1,1370 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090e">
+<title>THE NULL MUSEUM — Digital Archive</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root{
+ --bg:#090a10;
+ --panel:#11131d;
+ --panel2:#171a26;
+ --line:#292d3b;
+ --text:#f0eff7;
+ --muted:#85899c;
+ --accent:#ceff6a;
+ --purple:#a88aff;
+ --red:#ff647c;
+ --blue:#6bd8ff;
+ --gold:#e6c47c;
+ --radius:15px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Manrope,sans-serif;overflow-x:hidden;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+::selection{background:var(--accent);color:#111}
+#background{
+ position:fixed;inset:0;width:100%;height:100%;
+ z-index:-1;opacity:.5;pointer-events:none;
+}
+.noise{
+ position:fixed;inset:0;z-index:99;pointer-events:none;
+ opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+button:focus-visible,input:focus-visible{
+ outline:2px solid var(--accent);outline-offset:3px;
+}
+.topbar{
+ position:sticky;top:0;z-index:20;height:70px;
+ background:rgba(9,10,16,.9);backdrop-filter:blur(18px);
+ border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 4%;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+ width:32px;height:32px;border-radius:10px;
+ background:var(--accent);color:#111;
+ display:grid;place-items:center;font-weight:900;
+}
+.brand-name{font-weight:800;letter-spacing:3px;font-size:14px}
+.brand-sub{font:10px 'DM Mono';color:var(--muted);letter-spacing:2px}
+.top-actions{display:flex;align-items:center;gap:15px}
+.clock{font:12px 'DM Mono';color:var(--muted)}
+.pulse{
+ width:8px;height:8px;background:var(--accent);
+ border-radius:50%;display:inline-block;margin-right:7px;
+ box-shadow:0 0 12px var(--accent);
+}
+.small-btn{
+ background:transparent;border:1px solid var(--line);
+ color:var(--text);border-radius:8px;padding:9px 13px;
+ transition:.2s;
+}
+.small-btn:hover{border-color:var(--accent);color:var(--accent)}
+.layout{
+ max-width:1600px;margin:auto;padding:35px 4% 70px;
+ display:grid;grid-template-columns:220px minmax(0,1fr);
+ gap:30px;
+}
+.sidebar{
+ position:sticky;top:100px;height:calc(100vh - 125px);
+ display:flex;flex-direction:column;gap:8px;
+}
+.side-label{
+ color:#696e80;font:10px 'DM Mono';letter-spacing:2px;
+ margin:22px 0 8px 12px;
+}
+.nav{
+ width:100%;text-align:left;background:transparent;
+ color:var(--muted);border:1px solid transparent;
+ padding:12px;border-radius:9px;display:flex;gap:12px;
+ align-items:center;font-size:13px;transition:.2s;
+}
+.nav:hover,.nav.active{
+ background:#1c202b;border-color:#303648;color:var(--text);
+}
+.nav.active .nav-icon{color:var(--accent)}
+.nav-icon{width:17px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto}
+.storage{
+ padding:15px;background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;
+}
+.storage-title{font-size:11px;color:var(--muted)}
+.progress{height:5px;background:#292d3b;border-radius:5px;margin:12px 0}
+.progress i{display:block;width:64%;height:100%;background:var(--accent);border-radius:5px}
+.storage-footer{font:10px 'DM Mono';color:var(--muted)}
+main{min-width:0}
+.page{display:none;animation:appear .35s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{
+ font:11px 'DM Mono';letter-spacing:3px;color:var(--accent);
+ margin-bottom:15px;
+}
+.heading{
+ font-size:clamp(30px,4vw,52px);
+ line-height:1.1;letter-spacing:-2.5px;margin:0;
+ font-weight:800;
+}
+.heading em{font-style:normal;color:var(--accent)}
+.subheading{font-size:13px;color:var(--muted);line-height:1.8;margin-top:15px}
+.hero{
+ padding:40px 0 35px;display:flex;justify-content:space-between;
+ align-items:flex-end;gap:20px;
+}
+.hero-right{display:flex;gap:9px;flex-wrap:wrap}
+.primary{
+ background:var(--accent);color:#111;border:0;
+ padding:12px 18px;border-radius:8px;font-weight:800;
+ transition:.2s;
+}
+.primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px #ceff6a33}
+.secondary{
+ background:var(--panel2);border:1px solid var(--line);
+ color:var(--text);padding:12px 18px;border-radius:8px;
+ transition:.2s;
+}
+.secondary:hover{border-color:var(--accent)}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:13px;margin-bottom:20px;
+}
+.stat{
+ padding:20px;background:var(--panel);
+ border:1px solid var(--line);border-radius:var(--radius);
+ position:relative;overflow:hidden;
+}
+.stat:after{
+ content:"";position:absolute;width:80px;height:80px;
+ border-radius:50%;right:-25px;top:-35px;
+ background:var(--accent);opacity:.035;
+}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:30px;font-weight:800;margin:12px 0 5px}
+.stat-note{font:10px 'DM Mono';color:var(--accent)}
+.content-grid{
+ display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);
+ gap:15px;
+}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:var(--radius);padding:22px;min-width:0;
+}
+.card-header{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin-bottom:22px;
+}
+.card-title{font-size:13px;font-weight:800;letter-spacing:.5px}
+.card-kicker{font:10px 'DM Mono';color:var(--muted)}
+.chart-wrap{height:220px;position:relative}
+canvas.graph{width:100%;height:100%}
+.chart-labels{
+ display:flex;justify-content:space-between;
+ font:10px 'DM Mono';color:var(--muted);margin-top:10px;
+}
+.activity{display:flex;flex-direction:column;gap:17px}
+.activity-row{display:flex;gap:12px;align-items:flex-start}
+.activity-icon{
+ width:30px;height:30px;border-radius:9px;
+ background:#242935;display:grid;place-items:center;flex-shrink:0;
+}
+.activity-text{font-size:11px;line-height:1.6}
+.activity-text span{display:block;color:var(--muted);font:10px 'DM Mono';margin-top:3px}
+.archive-toolbar{
+ display:flex;justify-content:space-between;gap:12px;
+ flex-wrap:wrap;margin:27px 0 19px;
+}
+.search{
+ background:var(--panel);border:1px solid var(--line);
+ padding:12px 14px;border-radius:9px;color:var(--text);
+ min-width:230px;flex:1;
+}
+.select{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:9px;color:var(--text);padding:11px;
+}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+.filter{
+ background:transparent;border:1px solid var(--line);
+ color:var(--muted);border-radius:30px;padding:8px 14px;
+ font-size:11px;transition:.2s;
+}
+.filter.active,.filter:hover{
+ color:var(--accent);border-color:var(--accent);
+ background:#ceff6a0b;
+}
+.object-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:15px;
+}
+.object{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;overflow:hidden;transition:.3s;
+ cursor:pointer;position:relative;
+}
+.object:hover{transform:translateY(-5px);border-color:#686d80}
+.object-art{
+ height:185px;display:grid;place-items:center;
+ position:relative;overflow:hidden;background:#171a26;
+}
+.art-symbol{
+ font-size:75px;filter:drop-shadow(0 0 20px currentColor);
+ transition:.5s;
+}
+.object:hover .art-symbol{transform:scale(1.18) rotate(-8deg)}
+.object-art:before{
+ content:"";position:absolute;inset:0;
+ background:radial-gradient(circle,transparent 5%,#090a1055 100%);
+}
+.object-info{padding:17px}
+.object-number{font:10px 'DM Mono';color:var(--accent)}
+.object-name{font-weight:800;font-size:14px;margin:9px 0}
+.object-desc{font-size:11px;color:var(--muted);line-height:1.7}
+.object-foot{
+ display:flex;justify-content:space-between;align-items:center;
+ border-top:1px solid var(--line);padding-top:12px;margin-top:15px;
+ font:10px 'DM Mono';color:var(--muted);
+}
+.heart{
+ border:0;background:none;color:var(--muted);font-size:17px;
+ padding:0;
+}
+.heart.saved{color:var(--red)}
+.tag{
+ font:9px 'DM Mono';padding:5px 8px;
+ border:1px solid var(--line);border-radius:5px;
+ color:var(--muted);
+}
+.empty{
+ padding:65px 20px;text-align:center;color:var(--muted);
+ grid-column:1/-1;border:1px dashed var(--line);border-radius:12px;
+}
+.pagination{
+ display:flex;justify-content:center;align-items:center;
+ gap:8px;margin:25px 0;
+}
+.page-num{
+ background:var(--panel);border:1px solid var(--line);
+ color:var(--text);padding:8px 13px;border-radius:7px;
+}
+.page-num.active{background:var(--accent);color:#111}
+.room-grid{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:14px;
+ margin-top:25px;
+}
+.room{
+ min-height:180px;padding:23px;border-radius:13px;
+ background:linear-gradient(135deg,#22283a,#11131d);
+ border:1px solid var(--line);position:relative;overflow:hidden;
+}
+.room:after{
+ content:attr(data-number);position:absolute;
+ right:15px;bottom:-25px;font-size:100px;
+ font-weight:800;color:#ffffff08;
+}
+.room h3{font-size:17px;margin:28px 0 8px}
+.room p{font-size:11px;color:var(--muted);line-height:1.7}
+.room button{position:relative;z-index:2}
+.timeline{margin-top:30px}
+.timeline-item{
+ display:grid;grid-template-columns:100px 18px 1fr;
+ gap:15px;min-height:86px;
+}
+.timeline-date{font:11px 'DM Mono';color:var(--muted);padding-top:2px}
+.timeline-dot{position:relative}
+.timeline-dot:before{
+ content:"";position:absolute;width:9px;height:9px;
+ border-radius:50%;background:var(--accent);top:3px;
+}
+.timeline-dot:after{
+ content:"";position:absolute;width:1px;
+ height:100%;background:var(--line);left:4px;top:12px;
+}
+.timeline-item:last-child .timeline-dot:after{display:none}
+.timeline-content h3{font-size:12px;margin:0 0 7px}
+.timeline-content p{font-size:11px;color:var(--muted);margin:0;line-height:1.7}
+.terminal{
+ background:#05070d;border:1px solid #283446;border-radius:12px;
+ padding:20px;font:12px 'DM Mono';min-height:330px;
+}
+.terminal-top{display:flex;justify-content:space-between;margin-bottom:18px;color:var(--muted)}
+.terminal-output{line-height:2;max-height:380px;overflow:auto}
+.term-line{color:#c4d2dc}
+.term-green{color:var(--accent)}
+.term-purple{color:var(--purple)}
+.term-red{color:var(--red)}
+.terminal-input-row{display:flex;gap:10px;margin-top:18px}
+.terminal-input{
+ flex:1;background:#10131c;border:1px solid #313849;
+ border-radius:7px;padding:12px;color:var(--accent);
+ min-width:0;font:12px 'DM Mono';
+}
+.terminal-send{
+ background:var(--accent);color:#111;border:0;
+ border-radius:7px;padding:0 17px;font-weight:800;
+}
+.note-form{display:grid;gap:12px;margin-top:20px}
+.field{
+ background:var(--panel2);color:var(--text);
+ border:1px solid var(--line);padding:12px;
+ border-radius:8px;width:100%;
+}
+textarea.field{resize:vertical;min-height:100px}
+.note-item{
+ border:1px solid var(--line);border-radius:10px;
+ padding:17px;margin-bottom:10px;background:#12141e;
+}
+.note-item p{font-size:12px;line-height:1.7}
+.note-item small{color:var(--muted);font:10px 'DM Mono'}
+.modal-backdrop{
+ display:none;position:fixed;inset:0;z-index:60;
+ background:#000b;backdrop-filter:blur(10px);
+ padding:20px;align-items:center;justify-content:center;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+ max-width:640px;width:100%;max-height:90vh;overflow:auto;
+ border:1px solid #3a4051;background:#141722;
+ border-radius:18px;padding:27px;position:relative;
+ animation:appear .2s ease;
+}
+.modal-close{
+ position:absolute;right:18px;top:18px;
+ background:transparent;color:var(--text);
+ border:1px solid var(--line);border-radius:7px;padding:8px;
+}
+.modal-art{
+ height:180px;border-radius:12px;display:grid;
+ place-items:center;font-size:85px;margin:18px 0;
+}
+.modal h2{font-size:25px;margin:8px 0}
+.modal p{font-size:13px;line-height:1.9;color:#b1b5c5}
+.toast{
+ position:fixed;z-index:100;bottom:25px;right:25px;
+ background:var(--accent);color:#111;
+ padding:13px 19px;border-radius:9px;font-size:12px;
+ font-weight:800;transform:translateY(80px);opacity:0;
+ transition:.3s;pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.footer{
+ border-top:1px solid var(--line);padding:25px 4%;
+ display:flex;justify-content:space-between;gap:15px;
+ flex-wrap:wrap;color:var(--muted);font:10px 'DM Mono';
+}
+@media(max-width:950px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{
+  position:static;height:auto;display:flex;flex-direction:row;
+  overflow-x:auto;padding-bottom:10px;
+ }
+ .side-label,.sidebar-bottom{display:none}
+ .nav{width:auto;flex-shrink:0}
+ .object-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+ .topbar{padding:0 15px}
+ .brand-sub,.clock{display:none}
+ .layout{padding:20px 15px 50px}
+ .hero{align-items:flex-start;flex-direction:column}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .content-grid{grid-template-columns:1fr}
+ .object-grid{grid-template-columns:1fr}
+ .room-grid{grid-template-columns:1fr}
+ .timeline-item{grid-template-columns:75px 15px 1fr}
+}
+</style>
+</head>
+
+<body>
+<canvas id="background"></canvas>
+<div class="noise"></div>
+
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-mark">N</div>
+  <div>
+   <div class="brand-name">THE NULL MUSEUM</div>
+   <div class="brand-sub">INDEPENDENT DIGITAL ARCHIVE</div>
+  </div>
+ </div>
+ <div class="top-actions">
+  <span class="clock" id="clock">00:00:00</span>
+  <button class="small-btn" onclick="randomDiscovery()">✳ DISCOVER</button>
+  <button class="small-btn" onclick="toggleTheme()">◐</button>
+ </div>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+ <div>
+  <div class="side-label">COLLECTION</div>
+  <button class="nav active" data-page="home"><span class="nav-icon">⌂</span> Overview</button>
+  <button class="nav" data-page="archive"><span class="nav-icon">▦</span> Archive</button>
+  <button class="nav" data-page="rooms"><span class="nav-icon">◇</span> Exhibitions</button>
+  <button class="nav" data-page="timeline"><span class="nav-icon">◷</span> Timeline</button>
+
+  <div class="side-label">PERSONAL</div>
+  <button class="nav" data-page="favorites"><span class="nav-icon">♡</span> Favorites</button>
+  <button class="nav" data-page="notebook"><span class="nav-icon">▤</span> Visitor Notes</button>
+
+  <div class="side-label">SYSTEM</div>
+  <button class="nav" data-page="terminal"><span class="nav-icon">⌘</span> Terminal</button>
+ </div>
+
+ <div class="sidebar-bottom">
+  <div class="storage">
+   <div class="storage-title">ARCHIVE UTILIZATION</div>
+   <div class="progress"><i></i></div>
+   <div class="storage-footer">64.2% / 100 GB</div>
+  </div>
+ </div>
+</aside>
+
+<main>
+
+<!-- HOME -->
+<section class="page active" id="page-home">
+ <div class="hero">
+  <div>
+   <div class="eyebrow">ARCHIVE / 001 — WELCOME BACK</div>
+   <h1 class="heading">Objects that<br>should <em>not exist.</em></h1>
+   <div class="subheading">
+    An independent repository of impossible objects,<br>
+    forgotten memories and unexplained phenomena.
+   </div>
+  </div>
+  <div class="hero-right">
+   <button class="primary" onclick="navigate('archive')">EXPLORE ARCHIVE ↗</button>
+   <button class="secondary" onclick="randomDiscovery()">SURPRISE ME</button>
+  </div>
+ </div>
+
+ <div class="stats">
+  <div class="stat">
+   <div class="stat-label">TOTAL OBJECTS</div>
+   <div class="stat-value" id="totalObjects">024</div>
+   <div class="stat-note">↗ COLLECTION INDEX</div>
+  </div>
+  <div class="stat">
+   <div class="stat-label">DISCOVERED TODAY</div>
+   <div class="stat-value" id="discovered">07</div>
+   <div class="stat-note">+ NEW ENTRIES</div>
+  </div>
+  <div class="stat">
+   <div class="stat-label">SAVED OBJECTS</div>
+   <div class="stat-value" id="savedCount">00</div>
+   <div class="stat-note">PERSONAL COLLECTION</div>
+  </div>
+  <div class="stat">
+   <div class="stat-label">ARCHIVE STATUS</div>
+   <div class="stat-value" style="font-size:23px;color:var(--accent)">STABLE</div>
+   <div class="stat-note">● ALL SYSTEMS NORMAL</div>
+  </div>
+ </div>
+
+ <div class="content-grid">
+  <div class="card">
+   <div class="card-header">
+    <div class="card-title">ARCHIVE ACTIVITY</div>
+    <span class="card-kicker">LAST 12 HOURS</span>
+   </div>
+   <div class="chart-wrap">
+    <canvas id="activityChart" class="graph"></canvas>
+   </div>
+   <div class="chart-labels">
+    <span>00:00</span><span>03:00</span><span>06:00</span>
+    <span>09:00</span><span>12:00</span><span>15:00</span>
+    <span>18:00</span><span>21:00</span>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="card-header">
+    <div class="card-title">RECENT ACTIVITY</div>
+    <span class="card-kicker">LIVE FEED</span>
+   </div>
+   <div class="activity" id="activityFeed"></div>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:15px">
+  <div class="card-header">
+   <div class="card-title">CURATOR'S SELECTION</div>
+   <button class="small-btn" onclick="navigate('archive')">VIEW ALL ↗</button>
+  </div>
+  <div class="object-grid" id="featuredGrid"></div>
+ </div>
+</section>
+
+<!-- ARCHIVE -->
+<section class="page" id="page-archive">
+ <div class="eyebrow">COLLECTION / DATABASE</div>
+ <h1 class="heading">The <em>Archive.</em></h1>
+ <p class="subheading">Browse, filter and examine the museum's catalogued objects.</p>
+
+ <div class="archive-toolbar">
+  <input class="search" id="searchInput" placeholder="⌕  Search objects, descriptions..." oninput="renderArchive()">
+  <select class="select" id="sortSelect" onchange="renderArchive()">
+   <option value="default">Default order</option>
+   <option value="name">Name A–Z</option>
+   <option value="new">Newest first</option>
+   <option value="rarity">Rarity</option>
+  </select>
+  <button class="secondary" onclick="resetFilters()">RESET FILTERS</button>
+ </div>
+
+ <div class="filters" id="filters">
+  <button class="filter active" data-category="all">ALL OBJECTS</button>
+  <button class="filter" data-category="memory">MEMORY</button>
+  <button class="filter" data-category="time">TIME</button>
+  <button class="filter" data-category="sound">SOUND</button>
+  <button class="filter" data-category="matter">MATTER</button>
+  <button class="filter" data-category="unknown">UNKNOWN</button>
+ </div>
+
+ <div class="object-grid" id="archiveGrid"></div>
+ <div class="pagination" id="pagination"></div>
+</section>
+
+<!-- ROOMS -->
+<section class="page" id="page-rooms">
+ <div class="eyebrow">EXHIBITIONS / GALLERIES</div>
+ <h1 class="heading">Enter the <em>Rooms.</em></h1>
+ <p class="subheading">Every room contains a different type of impossible reality.</p>
+ <div class="room-grid" id="roomGrid"></div>
+</section>
+
+<!-- TIMELINE -->
+<section class="page" id="page-timeline">
+ <div class="eyebrow">HISTORICAL RECORDS / CHRONOLOGY</div>
+ <h1 class="heading">A timeline of<br><em>the impossible.</em></h1>
+ <p class="subheading">A chronological index of significant discoveries.</p>
+ <div class="card timeline" id="timelineList"></div>
+</section>
+
+<!-- FAVORITES -->
+<section class="page" id="page-favorites">
+ <div class="eyebrow">PERSONAL COLLECTION / SAVED ITEMS</div>
+ <h1 class="heading">Your <em>Collection.</em></h1>
+ <p class="subheading">Objects you have marked for later inspection.</p>
+ <div class="object-grid" id="favoritesGrid" style="margin-top:25px"></div>
+</section>
+
+<!-- NOTEBOOK -->
+<section class="page" id="page-notebook">
+ <div class="eyebrow">VISITOR SERVICES / PRIVATE RECORDS</div>
+ <h1 class="heading">Visitor <em>Notebook.</em></h1>
+ <p class="subheading">Leave a thought, record an observation or document your visit.</p>
+
+ <div class="card" style="margin-top:25px">
+  <div class="card-title">CREATE A NEW ENTRY</div>
+  <div class="note-form">
+   <input id="noteName" class="field" maxlength="40" placeholder="Your alias">
+   <input id="noteTitle" class="field" maxlength="70" placeholder="Entry title">
+   <textarea id="noteText" class="field" maxlength="1000" placeholder="Write your observation..."></textarea>
+   <button class="primary" onclick="addNote()">SUBMIT ENTRY ↗</button>
+  </div>
+ </div>
+ <div style="margin-top:25px">
+  <div class="card-title" style="margin-bottom:15px">PREVIOUS ENTRIES</div>
+  <div id="notesList"></div>
+ </div>
+</section>
+
+<!-- TERMINAL -->
+<section class="page" id="page-terminal">
+ <div class="eyebrow">SYSTEM INTERFACE / ROOT ACCESS</div>
+ <h1 class="heading">Command <em>Center.</em></h1>
+ <p class="subheading">A local command-line interface for exploring the museum system.</p>
+
+ <div class="terminal" style="margin-top:25px">
+  <div class="terminal-top">
+   <span>● NULL_OS / TERMINAL 4.8.1</span>
+   <span>ENCRYPTION: ACTIVE</span>
+  </div>
+  <div id="terminalOutput" class="terminal-output">
+   <div class="term-green">NULL OPERATING SYSTEM [VERSION 4.8.1]</div>
+   <div class="term-line">Copyright (c) NULL Museum Digital Archives.</div>
+   <div class="term-line">Local simulation environment initialized.</div>
+   <div class="term-purple">Type HELP to see available commands.</div>
+   <br>
+  </div>
+  <div class="terminal-input-row">
+   <input class="terminal-input" id="terminalInput" placeholder="root@null:~$" autocomplete="off">
+   <button class="terminal-send" onclick="runCommand()">RUN</button>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:15px">
+  <div class="card-title">QUICK COMMANDS</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px" id="quickCommands">
+   <button class="small-btn" onclick="quickCommand('HELP')">HELP</button>
+   <button class="small-btn" onclick="quickCommand('STATUS')">STATUS</button>
+   <button class="small-btn" onclick="quickCommand('SCAN')">SCAN</button>
+   <button class="small-btn" onclick="quickCommand('RANDOM')">RANDOM</button>
+   <button class="small-btn" onclick="quickCommand('ARCHIVE')">ARCHIVE</button>
+   <button class="small-btn" onclick="quickCommand('CLEAR')">CLEAR</button>
+  </div>
+ </div>
+</section>
+
+</main>
+</div>
+
+<footer class="footer">
+ <span>THE NULL MUSEUM © 2026</span>
+ <span>INDEPENDENT DIGITAL ARCHIVE · VERSION 4.8.1</span>
+ <span>ALL RIGHTS RESERVED</span>
+</footer>
+
+<!-- OBJECT MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="backdropClose(event)">
+ <div class="modal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <div id="modalContent"></div>
+ </div>
+</div>
+
+<div class="toast" id="toast">ACTION COMPLETE</div>
+
+<script>
+"use strict";
+
+/* --------------------------------
+   01. DATABASE
+-------------------------------- */
+
+const objects=[
+ {id:"N-001",name:"The Unwritten Letter",category:"memory",symbol:"✉",color:"#d9b5a0",rarity:92,year:1984,
+  desc:"A letter that changes its contents every time the recipient remembers opening it.",
+  detail:"Recovered from an abandoned post office. The envelope has no return address, no stamp and no visible opening. Its contents are different for every person who reads it. No two witnesses have reported the same sentence."},
+ {id:"N-002",name:"Clock Without Hands",category:"time",symbol:"◉",color:"#a88aff",rarity:98,year:2001,
+  desc:"A clock that measures moments that have not happened yet.",
+  detail:"This object does not contain moving parts. Its face is permanently blank. Nevertheless, it produces an audible ticking sound before significant events. The ticking stops exactly when the event begins."},
+ {id:"N-003",name:"The Silent Violin",category:"sound",symbol:"♬",color:"#ff9fba",rarity:85,year:1997,
+  desc:"An instrument whose music can only be heard by people who have never played music.",
+  detail:"Observers who have never touched a musical instrument describe a complex melody. Professional musicians report complete silence. Attempts to record the sound have produced only faint static."},
+ {id:"N-004",name:"Glass Ocean",category:"matter",symbol:"◇",color:"#6bd8ff",rarity:89,year:2011,
+  desc:"A miniature ocean preserved inside a piece of transparent glass.",
+  detail:"Under microscopic observation, tiny waves can be seen moving across the surface. The liquid never evaporates. Its chemical structure remains unidentified."},
+ {id:"N-005",name:"Room 0",category:"unknown",symbol:"▣",color:"#ceff6a",rarity:100,year:2022,
+  desc:"An architectural space that appears only in buildings with no ground floor.",
+  detail:"The room has been documented in seven unrelated buildings. Its dimensions differ in every case. Visitors report a strong sense of déjà vu, although no two people remember the same interior."},
+ {id:"N-006",name:"Memory Stone",category:"memory",symbol:"◆",color:"#d4adff",rarity:76,year:1973,
+  desc:"A stone containing the last memory of someone who has never existed.",
+  detail:"When touched, the object produces an intense autobiographical memory. Every participant identifies a different person in the memory, but all descriptions share the same weather and location."},
+ {id:"N-007",name:"The Fifth Shadow",category:"unknown",symbol:"◒",color:"#b6c0d5",rarity:96,year:2019,
+  desc:"A shadow that moves independently of its physical source.",
+  detail:"The shadow has been observed under multiple independent light sources. It always points toward an unknown location. Photographs show an ordinary shadow, regardless of direct observation."},
+ {id:"N-008",name:"Yesterday's Radio",category:"sound",symbol:"▤",color:"#e6c47c",rarity:81,year:1962,
+  desc:"A radio that broadcasts conversations from exactly one day in the future.",
+  detail:"The device has no antenna and receives no identifiable frequencies. Its broadcasts have been recorded for 32 consecutive days. The accuracy of the recordings remains disputed."},
+ {id:"N-009",name:"Infinite Thread",category:"matter",symbol:"⌁",color:"#ff937d",rarity:88,year:2008,
+  desc:"A single strand of material that cannot be measured in its entirety.",
+  detail:"Every attempt to measure this thread results in a different length. Cutting samples does not reduce the original length. Microscopic analysis indicates that its structure changes continuously."},
+ {id:"N-010",name:"The Empty Photograph",category:"memory",symbol:"▧",color:"#d3d3c8",rarity:79,year:1951,
+  desc:"A photograph that reveals a different scene when viewed indirectly.",
+  detail:"When viewed directly, the photograph appears entirely blank. Reflections reveal a landscape that changes according to the viewer's location. No image has ever been successfully reproduced."},
+ {id:"N-011",name:"Zero Frequency",category:"sound",symbol:"∿",color:"#84e7dc",rarity:94,year:2016,
+  desc:"A sound wave detected by instruments that produces no sound.",
+  detail:"Sensors record a consistent waveform at an impossible amplitude. Humans cannot perceive it. However, certain nearby electronic devices display identical timestamps."},
+ {id:"N-012",name:"The Last Key",category:"unknown",symbol:"⚿",color:"#e9c77e",rarity:99,year:2024,
+  desc:"A key with no known lock, discovered inside an unopened safe.",
+  detail:"The key's material is unknown. It cannot be copied, photographed in full detail or placed inside a container. Every attempt to identify its origin returns the same result: NOT FOUND."},
+ {id:"N-013",name:"Paper Moon",category:"time",symbol:"☾",color:"#d4c8ff",rarity:75,year:1990,
+  desc:"A paper object whose shadows follow the phases of an unseen moon.",
+  detail:"Its surface changes texture during the night. At full moon, the paper becomes translucent and displays a detailed map of an unidentified coastline."},
+ {id:"N-014",name:"Unfinished Staircase",category:"matter",symbol:"↗",color:"#8cd9aa",rarity:83,year:2005,
+  desc:"A staircase whose final step is always one step away.",
+  detail:"The structure has been transported to three locations. It remains unchanged. Visitors consistently describe the feeling of nearly reaching the top."},
+ {id:"N-015",name:"Borrowed Voice",category:"sound",symbol:"◖",color:"#ffaac7",rarity:91,year:1989,
+  desc:"An audio recording that speaks in the listener's voice.",
+  detail:"The recording contains a phrase unknown to the listener. After playback, the phrase is remembered as having been spoken by the listener in childhood."},
+ {id:"N-016",name:"The Forgotten Map",category:"memory",symbol:"⌖",color:"#b0c7a1",rarity:87,year:1946,
+  desc:"A map depicting streets that disappear from memory once visited.",
+  detail:"The map depicts a city not found in any geographical database. Visitors remember its general layout but are unable to describe the streets afterward."},
+ {id:"N-017",name:"Cold Sun",category:"matter",symbol:"✺",color:"#ffd47d",rarity:95,year:2020,
+  desc:"A light source that produces illumination without heat.",
+  detail:"The object's light spectrum closely resembles sunlight. It is cold to the touch, even after prolonged exposure. Its brightness does not diminish with use."},
+ {id:"N-018",name:"Second Birthday",category:"time",symbol:"Ⅱ",color:"#ff9d9d",rarity:86,year:1979,
+  desc:"A calendar marking the same birthday twice, separated by 100 years.",
+  detail:"The dates have no relation to any known calendar system. Attempts to remove the second entry result in the appearance of another copy."}
+];
+
+const categoryNames={
+ memory:"MEMORY",time:"TIME",sound:"SOUND",
+ matter:"MATTER",unknown:"UNKNOWN"
+};
+
+let activeCategory="all";
+let archivePage=1;
+const pageSize=9;
+let favorites=load("nullFavorites",[]);
+let notes=load("nullNotes",[]);
+let activities=[];
+
+/* --------------------------------
+   02. STORAGE AND UTILS
+-------------------------------- */
+
+function load(key,fallback){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  return value===null?fallback:value;
+ }catch(e){return fallback}
+}
+
+function save(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value))}
+ catch(e){console.warn("Local storage unavailable",e)}
+}
+
+function escapeHTML(str){
+ return String(str).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.classList.remove("show"),2400);
+}
+
+function pad(n){return String(n).padStart(2,"0")}
+
+function now(){
+ return new Date().toLocaleTimeString("ko-KR",{hour12:false});
+}
+
+function randomItem(arr){
+ return arr[Math.floor(Math.random()*arr.length)];
+}
+
+/* --------------------------------
+   03. NAVIGATION
+-------------------------------- */
+
+function navigate(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+
+ const target=document.getElementById("page-"+page);
+ const nav=document.querySelector(`[data-page="${page}"]`);
+
+ if(!target)return;
+ target.classList.add("active");
+ if(nav)nav.classList.add("active");
+
+ window.scrollTo({top:0,behavior:"smooth"});
+
+ if(page==="archive")renderArchive();
+ if(page==="favorites")renderFavorites();
+ if(page==="rooms")renderRooms();
+ if(page==="timeline")renderTimeline();
+ if(page==="notebook")renderNotes();
+
+}
+
+document.querySelectorAll(".nav").forEach(button=>{
+ button.addEventListener("click",()=>{
+  navigate(button.dataset.page);
+ });
+});
+
+/* --------------------------------
+   04. OBJECT RENDERER
+-------------------------------- */
+
+function objectCard(item){
+ const saved=favorites.includes(item.id);
+ return `
+ <article class="object" onclick="openObject('${item.id}')">
+  <div class="object-art" style="background:linear-gradient(140deg,${item.color}22,#171a26)">
+   <span class="art-symbol" style="color:${item.color}">${item.symbol}</span>
+  </div>
+  <div class="object-info">
+   <div class="object-number">${item.id}</div>
+   <div class="object-name">${escapeHTML(item.name)}</div>
+   <div class="object-desc">${escapeHTML(item.desc)}</div>
+   <div class="object-foot">
+    <span class="tag">${categoryNames[item.category]}</span>
+    <span>RARITY ${item.rarity}%</span>
+    <button class="heart ${saved?"saved":""}" onclick="event.stopPropagation();toggleFavorite('${item.id}')" aria-label="Save object">${saved?"♥":"♡"}</button>
+   </div>
+  </div>
+ </article>`;
+}
+
+function renderArchive(){
+ const search=document.getElementById("searchInput").value.toLowerCase().trim();
+ const sort=document.getElementById("sortSelect").value;
+
+ let data=objects.filter(item=>{
+  const matchesCategory=activeCategory==="all"||item.category===activeCategory;
+  const matchesSearch=(item.name+" "+item.desc+" "+item.id+" "+item.detail).toLowerCase().includes(search);
+  return matchesCategory&&matchesSearch;
+ });
+
+ if(sort==="name")data.sort((a,b)=>a.name.localeCompare(b.name));
+ if(sort==="new")data.sort((a,b)=>b.year-a.year);
+ if(sort==="rarity")data.sort((a,b)=>b.rarity-a.rarity);
+
+ const pages=Math.max(1,Math.ceil(data.length/pageSize));
+ archivePage=Math.min(archivePage,pages);
+ const start=(archivePage-1)*pageSize;
+ const current=data.slice(start,start+pageSize);
+
+ document.getElementById("archiveGrid").innerHTML=
+  current.length?current.map(objectCard).join(""):
+  '<div class="empty">NO MATCHING OBJECTS FOUND.</div>';
+
+ const pagination=document.getElementById("pagination");
+ pagination.innerHTML="";
+ for(let i=1;i<=pages;i++){
+  const button=document.createElement("button");
+  button.className="page-num "+(i===archivePage?"active":"");
+  button.textContent=i;
+  button.onclick=()=>{archivePage=i;renderArchive()};
+  pagination.appendChild(button);
+ }
+}
+
+document.getElementById("filters").addEventListener("click",e=>{
+ const button=e.target.closest(".filter");
+ if(!button)return;
+ document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ activeCategory=button.dataset.category;
+ archivePage=1;
+ renderArchive();
+});
+
+function resetFilters(){
+ document.getElementById("searchInput").value="";
+ document.getElementById("sortSelect").value="default";
+ activeCategory="all";
+ archivePage=1;
+ document.querySelectorAll(".filter").forEach(b=>{
+  b.classList.toggle("active",b.dataset.category==="all");
+ });
+ renderArchive();
+}
+
+function toggleFavorite(id){
+ if(favorites.includes(id)){
+  favorites=favorites.filter(x=>x!==id);
+  toast("REMOVED FROM COLLECTION");
+ }else{
+  favorites.push(id);
+  toast("SAVED TO COLLECTION ♥");
+ }
+ save("nullFavorites",favorites);
+ updateStats();
+ renderArchive();
+ renderFavorites();
+}
+
+function renderFavorites(){
+ const data=objects.filter(o=>favorites.includes(o.id));
+ document.getElementById("favoritesGrid").innerHTML=
+ data.length?data.map(objectCard).join(""):
+ '<div class="empty">YOUR COLLECTION IS EMPTY.<br><br>Explore the archive to save an object.</div>';
+}
+
+function updateStats(){
+ document.getElementById("totalObjects").textContent=pad(objects.length);
+ document.getElementById("savedCount").textContent=pad(favorites.length);
+}
+
+/* --------------------------------
+   05. MODAL
+-------------------------------- */
+
+function openObject(id){
+ const item=objects.find(o=>o.id===id);
+ if(!item)return;
+ const saved=favorites.includes(id);
+
+ document.getElementById("modalContent").innerHTML=`
+  <div class="eyebrow">OBJECT IDENTIFICATION / ${item.id}</div>
+  <div class="modal-art" style="background:linear-gradient(135deg,${item.color}33,#10121c);color:${item.color}">
+   ${item.symbol}
+  </div>
+  <div class="tag">${categoryNames[item.category]}</div>
+  <h2>${escapeHTML(item.name)}</h2>
+  <div class="card-kicker">RECORDED: ${item.year} · RARITY INDEX: ${item.rarity}%</div>
+  <p>${escapeHTML(item.detail)}</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+   <button class="primary" onclick="toggleFavorite('${id}');openObject('${id}')">
+    ${saved?"REMOVE FROM SAVED":"ADD TO COLLECTION"}
+   </button>
+   <button class="secondary" onclick="closeModal()">CLOSE FILE</button>
+  </div>
+ `;
+ document.getElementById("modalBackdrop").classList.add("open");
+ document.body.style.overflow="hidden";
+}
+
+function closeModal(){
+ document.getElementById("modalBackdrop").classList.remove("open");
+ document.body.style.overflow="";
+}
+
+function backdropClose(e){
+ if(e.target.id==="modalBackdrop")closeModal();
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeModal();
+});
+
+/* --------------------------------
+   06. RANDOM DISCOVERY
+-------------------------------- */
+
+function randomDiscovery(){
+ const item=randomItem(objects);
+ toast("NEW DISCOVERY: "+item.id);
+ logActivity("✳","An unknown object has been selected.");
+ openObject(item.id);
+}
+
+/* --------------------------------
+   07. HOME CONTENT
+-------------------------------- */
+
+function renderFeatured(){
+ const selected=[objects[1],objects[4],objects[11]];
+ document.getElementById("featuredGrid").innerHTML=
+ selected.map(objectCard).join("");
+}
+
+function logActivity(icon,text){
+ activities.unshift({icon,text,time:now()});
+ activities=activities.slice(0,8);
+ renderActivity();
+}
+
+function renderActivity(){
+ document.getElementById("activityFeed").innerHTML=activities.slice(0,5).map(a=>`
+ <div class="activity-row">
+  <div class="activity-icon">${a.icon}</div>
+  <div class="activity-text">
+   ${escapeHTML(a.text)}
+   <span>${a.time}</span>
+  </div>
+ </div>`).join("");
+}
+
+function initActivity(){
+ const messages=[
+  ["▦","Archive database synchronized."],
+  ["◇","New object classification completed."],
+  ["⌁","Visitor index updated."],
+  ["◷","Timeline records reconstructed."],
+  ["✳","Unknown signal detected."],
+  ["▤","Historical archive inspected."]
+ ];
+ messages.forEach(x=>logActivity(x[0],x[1]));
+}
+
+setInterval(()=>{
+ const messages=[
+  "Archive integrity check completed.",
+  "A new visitor session was recorded.",
+  "Database synchronization successful.",
+  "Object index has been updated.",
+  "Background process completed."
+ ];
+ logActivity("◈",randomItem(messages));
+},11000);
+
+/* --------------------------------
+   08. EXHIBITIONS
+-------------------------------- */
+
+const rooms=[
+ {n:"01",title:"THE MEMORY WING",desc:"Objects that remember what their owners have forgotten.",cat:"memory",symbol:"◉"},
+ {n:"02",title:"TEMPORAL CHAMBER",desc:"Unusual evidence of time moving in unexpected directions.",cat:"time",symbol:"◷"},
+ {n:"03",title:"THE SOUND VAULT",desc:"Recordings that should never have been heard.",cat:"sound",symbol:"♫"},
+ {n:"04",title:"MATTER LABORATORY",desc:"Physical objects that challenge the known rules of matter.",cat:"matter",symbol:"◇"},
+ {n:"05",title:"THE UNCLASSIFIED",desc:"A collection of things that resist every explanation.",cat:"unknown",symbol:"▧"},
+ {n:"06",title:"THE LAST CORRIDOR",desc:"An archive of discoveries that have no documented origin.",cat:"all",symbol:"⌁"}
+];
+
+function renderRooms(){
+ document.getElementById("roomGrid").innerHTML=rooms.map(r=>`
+  <div class="room" data-number="${r.n}">
+   <div style="font-size:25px;color:var(--accent)">${r.symbol}</div>
+   <h3>${r.title}</h3>
+   <p>${r.desc}</p>
+   <button class="small-btn" onclick="enterRoom('${r.cat}')">ENTER ROOM ↗</button>
+  </div>`).join("");
+}
+
+function enterRoom(category){
+ navigate("archive");
+ activeCategory=category;
+ document.querySelectorAll(".filter").forEach(b=>{
+  b.classList.toggle("active",b.dataset.category===category);
+ });
+ renderArchive();
+}
+
+/* --------------------------------
+   09. TIMELINE
+-------------------------------- */
+
+const historical=[
+ ["1924","An unidentified geometric object appears in a private collection."],
+ ["1946","The Forgotten Map enters the archive."],
+ ["1951","First documented examination of the Empty Photograph."],
+ ["1962","Yesterday's Radio is recovered."],
+ ["1973","Memory Stone is classified as an anomalous material."],
+ ["1984","The Unwritten Letter is received."],
+ ["1997","First investigation of the Silent Violin."],
+ ["2001","Clock Without Hands is documented."],
+ ["2008","Infinite Thread is transferred to the Matter Wing."],
+ ["2016","Zero Frequency is successfully recorded."],
+ ["2022","Room 0 is added to the Unclassified Index."],
+ ["2024","The Last Key is discovered."]
+];
+
+function renderTimeline(){
+ document.getElementById("timelineList").innerHTML=
+ historical.map(h=>`
+ <div class="timeline-item">
+  <div class="timeline-date">${h[0]}</div>
+  <div class="timeline-dot"></div>
+  <div class="timeline-content">
+   <h3>${h[1].split(".")[0]}</h3>
+   <p>${h[1]}</p>
+  </div>
+ </div>`).join("");
+}
+
+/* --------------------------------
+   10. VISITOR NOTES
+-------------------------------- */
+
+function addNote(){
+ const name=document.getElementById("noteName").value.trim();
+ const title=document.getElementById("noteTitle").value.trim();
+ const textValue=document.getElementById("noteText").value.trim();
+
+ if(!name||!title||!textValue){
+  toast("PLEASE COMPLETE ALL FIELDS");
+  return;
+ }
+
+ notes.unshift({
+  name,title,text:textValue,
+  date:new Date().toLocaleString("ko-KR")
+ });
+ notes=notes.slice(0,100);
+ save("nullNotes",notes);
+
+ document.getElementById("noteTitle").value="";
+ document.getElementById("noteText").value="";
+ renderNotes();
+ toast("ENTRY SUCCESSFULLY SAVED");
+ logActivity("▤","A new visitor note has been recorded.");
+}
+
+function renderNotes(){
+ const el=document.getElementById("notesList");
+ if(!notes.length){
+  el.innerHTML='<div class="empty">NO VISITOR ENTRIES YET.</div>';
+  return;
+ }
+ el.innerHTML=notes.map((n,i)=>`
+  <div class="note-item">
+   <div style="display:flex;justify-content:space-between;gap:10px">
+    <strong>${escapeHTML(n.title)}</strong>
+    <button class="heart" onclick="deleteNote(${i})">✕</button>
+   </div>
+   <p>${escapeHTML(n.text).replace(/\n/g,"<br>")}</p>
+   <small>BY ${escapeHTML(n.name)} · ${escapeHTML(n.date)}</small>
+  </div>`).join("");
+}
+
+function deleteNote(index){
+ if(!confirm("Delete this entry?"))return;
+ notes.splice(index,1);
+ save("nullNotes",notes);
+ renderNotes();
+ toast("ENTRY DELETED");
+}
+
+/* --------------------------------
+   11. TERMINAL
+-------------------------------- */
+
+const commands={
+ HELP:{
+  text:"AVAILABLE COMMANDS: HELP, STATUS, SCAN, RANDOM, ARCHIVE, FAVORITES, TIME, CLEAR, ABOUT",
+  cls:"term-green"
+ },
+ STATUS:{
+  text:"DATABASE: ONLINE | ARCHIVE: STABLE | SECURITY: ACTIVE | MEMORY: NORMAL",
+  cls:"term-green"
+ },
+ SCAN:{
+  text:"SCANNING... 18 OBJECTS DETECTED. 5 CATEGORIES IDENTIFIED. NO CRITICAL ERRORS.",
+  cls:"term-purple"
+ },
+ ARCHIVE:{
+  text:"INDEX: "+objects.length+" OBJECTS | "+Object.keys(categoryNames).length+" CATEGORIES",
+  cls:"term-green"
+ },
+ FAVORITES:{
+  text:"SAVED OBJECTS: "+favorites.length+" | PERSONAL COLLECTION ACCESSIBLE",
+  cls:"term-purple"
+ },
+ TIME:{
+  text:"LOCAL SYSTEM TIME: "+new Date().toLocaleString("ko-KR"),
+  cls:"term-green"
+ },
+ ABOUT:{
+  text:"THE NULL MUSEUM / INDEPENDENT FICTIONAL DIGITAL ARCHIVE / VERSION 4.8.1",
+  cls:"term-purple"
+ }
+};
+
+function quickCommand(cmd){
+ document.getElementById("terminalInput").value=cmd.toLowerCase();
+ runCommand();
+}
+
+function runCommand(){
+ const input=document.getElementById("terminalInput");
+ const cmd=input.value.trim().toUpperCase();
+ if(!cmd)return;
+
+ const output=document.getElementById("terminalOutput");
+ const prompt=document.createElement("div");
+ prompt.className="term-line";
+ prompt.textContent="root@null:~$ "+cmd;
+ output.appendChild(prompt);
+
+ if(cmd==="CLEAR"){
+  output.innerHTML='<div class="term-green">TERMINAL BUFFER CLEARED.</div>';
+ }else if(cmd==="RANDOM"){
+  const item=randomItem(objects);
+  addTerminalLine("DISCOVERY: "+item.id+" / "+item.name,"term-purple");
+  logActivity("✳","Terminal discovery: "+item.id);
+ }else if(cmd==="SCAN"){
+  addTerminalLine(commands.SCAN.text,"term-purple");
+  const report=objects.filter(o=>o.rarity>90);
+  addTerminalLine("HIGH RARITY OBJECTS: "+report.map(o=>o.id).join(", "),"term-green");
+ }else if(commands[cmd]){
+  addTerminalLine(commands[cmd].text,commands[cmd].cls);
+ }else{
+  addTerminalLine("ERROR: UNKNOWN COMMAND '"+cmd+"'","term-red");
+  addTerminalLine("TYPE HELP TO VIEW AVAILABLE COMMANDS.","term-line");
+ }
+
+ input.value="";
+ output.scrollTop=output.scrollHeight;
+}
+
+function addTerminalLine(text,cls){
+ const div=document.createElement("div");
+ div.className=cls||"term-line";
+ div.textContent=text;
+ document.getElementById("terminalOutput").appendChild(div);
+}
+
+document.getElementById("terminalInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")runCommand();
+});
+
+/* --------------------------------
+   12. ACTIVITY CHART
+-------------------------------- */
+
+const chart=document.getElementById("activityChart");
+const chartCtx=chart.getContext("2d");
+let chartData=Array.from({length:24},()=>Math.random()*80+10);
+
+function drawChart(){
+ const ratio=window.devicePixelRatio||1;
+ const width=chart.clientWidth;
+ const height=chart.clientHeight;
+ chart.width=width*ratio;
+ chart.height=height*ratio;
+ chartCtx.setTransform(ratio,0,0,ratio,0,0);
+
+ const w=width,h=height;
+ chartCtx.clearRect(0,0,w,h);
+
+ for(let i=0;i<5;i++){
+  let y=i*h/4;
+  chartCtx.beginPath();
+  chartCtx.strokeStyle="#292d3b";
+  chartCtx.lineWidth=1;
+  chartCtx.moveTo(0,y);
+  chartCtx.lineTo(w,y);
+  chartCtx.stroke();
+ }
+
+ const max=Math.max(...chartData,100);
+ const points=chartData.map((v,i)=>({
+  x:i/(chartData.length-1)*w,
+  y:h-((v/max)*h*.83)-h*.05
+ }));
+
+ const gradient=chartCtx.createLinearGradient(0,0,0,h);
+ gradient.addColorStop(0,"#ceff6a44");
+ gradient.addColorStop(1,"#ceff6a00");
+
+ chartCtx.beginPath();
+ chartCtx.moveTo(points[0].x,h);
+ points.forEach(p=>chartCtx.lineTo(p.x,p.y));
+ chartCtx.lineTo(w,h);
+ chartCtx.closePath();
+ chartCtx.fillStyle=gradient;
+ chartCtx.fill();
+
+ chartCtx.beginPath();
+ points.forEach((p,i)=>{
+  if(i===0)chartCtx.moveTo(p.x,p.y);
+  else chartCtx.lineTo(p.x,p.y);
+ });
+ chartCtx.strokeStyle="#ceff6a";
+ chartCtx.lineWidth=2;
+ chartCtx.stroke();
+
+ points.forEach((p,i)=>{
+  if(i%4!==0)return;
+  chartCtx.beginPath();
+  chartCtx.arc(p.x,p.y,3,0,Math.PI*2);
+  chartCtx.fillStyle="#ceff6a";
+  chartCtx.fill();
+ });
+}
+
+function updateChart(){
+ chartData.shift();
+ chartData.push(Math.random()*90+5);
+ drawChart();
+}
+
+window.addEventListener("resize",drawChart);
+
+/* --------------------------------
+   13. BACKGROUND PARTICLES
+-------------------------------- */
+
+const bg=document.getElementById("background");
+const bgCtx=bg.getContext("2d");
+let stars=[];
+
+function resizeBackground(){
+ const ratio=Math.min(window.devicePixelRatio||1,2);
+ bg.width=innerWidth*ratio;
+ bg.height=innerHeight*ratio;
+ bgCtx.setTransform(ratio,0,0,ratio,0,0);
+ stars=Array.from({length:100},()=>({
+  x:Math.random()*innerWidth,
+  y:Math.random()*innerHeight,
+  r:Math.random()*1.5+.2,
+  speed:Math.random()*.2+.04,
+  alpha:Math.random()*.5+.1
+ }));
+}
+
+function animateBackground(){
+ bgCtx.clearRect(0,0,innerWidth,innerHeight);
+ stars.forEach(s=>{
+  s.y-=s.speed;
+  if(s.y<0)s.y=innerHeight;
+  bgCtx.beginPath();
+  bgCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
+  bgCtx.fillStyle=`rgba(206,255,106,${s.alpha})`;
+  bgCtx.fill();
+ });
+ requestAnimationFrame(animateBackground);
+}
+
+window.addEventListener("resize",resizeBackground);
+resizeBackground();
+animateBackground();
+
+/* --------------------------------
+   14. CLOCK & THEME
+-------------------------------- */
+
+function updateClock(){
+ document.getElementById("clock").textContent=now();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function toggleTheme(){
+ const root=document.documentElement;
+ const light=root.dataset.theme!=="light";
+ root.dataset.theme=light?"light":"dark";
+
+ if(light){
+  root.style.setProperty("--bg","#e8e8e5");
+  root.style.setProperty("--panel","#f7f7f4");
+  root.style.setProperty("--panel2","#e5e5df");
+  root.style.setProperty("--line","#d1d1ca");
+  root.style.setProperty("--text","#171921");
+  root.style.setProperty("--muted","#6d7180");
+ }else{
+  root.style.setProperty("--bg","#090a10");
+  root.style.setProperty("--panel","#11131d");
+  root.style.setProperty("--panel2","#171a26");
+  root.style.setProperty("--line","#292d3b");
+  root.style.setProperty("--text","#f0eff7");
+  root.style.setProperty("--muted","#85899c");
+ }
+ toast(light?"LIGHT MODE ENABLED":"DARK MODE ENABLED");
+}
+
+/* --------------------------------
+   15. INITIALIZATION
+-------------------------------- */
+
+function initialize(){
+ updateStats();
+ renderArchive();
+ renderFavorites();
+ renderFeatured();
+ renderRooms();
+ renderTimeline();
+ renderNotes();
+ initActivity();
+ drawChart();
+
+ logActivity("◈","Museum system initialized.");
+ logActivity("▦","Archive database loaded.");
+ logActivity("◇","All exhibition rooms available.");
+
+ setInterval(updateChart,2500);
+}
+
+initialize();
+
+</script>
+</body>
+</html>
